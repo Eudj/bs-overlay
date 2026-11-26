@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Régie Brawl Stars LAN</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --panel: #1e293b;
+    --border: #334155;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --accent: #eab308;
+    --danger: #ef4444;
+    --ok: #22c55e;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 12px;
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 13px;
+  }
+  h2 {
+    margin: 0 0 8px 0;
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--accent);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .section {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px;
+    margin-bottom: 10px;
+  }
+  .row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+  .row:last-child { margin-bottom: 0; }
+  .col { flex: 1; min-width: 140px; }
+  label {
+    display: block;
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 3px;
+  }
+  input[type="text"], select {
+    width: 100%;
+    padding: 6px 8px;
+    background: #0b1220;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    color: var(--text);
+    font-size: 13px;
+  }
+  input[type="color"] {
+    width: 36px;
+    height: 30px;
+    padding: 0;
+    border: 1px solid var(--border);
+    background: none;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+  button {
+    background: #334155;
+    color: var(--text);
+    border: 1px solid #475569;
+    border-radius: 5px;
+    padding: 6px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  button:hover { background: #475569; }
+  button.active {
+    background: var(--accent);
+    color: #0f172a;
+    border-color: var(--accent);
+  }
+  button.danger { background: #7f1d1d; border-color: #991b1b; }
+  button.danger:hover { background: #991b1b; }
+
+  .score-box { display: flex; align-items: center; gap: 6px; }
+  .score-val { min-width: 28px; text-align: center; font-size: 18px; font-weight: 800; }
+
+  .draft-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .team-draft {
+    background: #0b1220;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px;
+  }
+  .slots-bans {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+  .slots-picks { display: flex; flex-direction: column; gap: 6px; }
+  .slot {
+    position: relative;
+    background: #1e293b;
+    border: 2px solid var(--border);
+    border-radius: 6px;
+    padding: 5px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+  }
+  .slot.ban { flex-direction: column; justify-content: center; text-align: center; min-height: 58px; }
+  .slot.selected { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+  .slot img { width: 32px; height: 32px; object-fit: cover; border-radius: 4px; background: #0f172a; }
+  .slot.ban img { filter: grayscale(0.8); }
+  .slot-name { font-size: 11px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .slot-clear {
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    width: 16px;
+    height: 16px;
+    padding: 0;
+    font-size: 10px;
+    line-height: 14px;
+    border-radius: 3px;
+    background: #0f172a;
+    border: 1px solid var(--border);
+  }
+  .player-input { margin-top: 3px; padding: 3px 5px !important; font-size: 11px !important; }
+
+  .brawler-picker {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
+    gap: 5px;
+    max-height: 210px;
+    overflow-y: auto;
+    padding: 6px;
+    background: #0b1220;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    margin-top: 6px;
+  }
+  .brawler-item {
+    position: relative;
+    background: #1e293b;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 4px 2px;
+    text-align: center;
+    cursor: pointer;
+    user-select: none;
+  }
+  .brawler-item:hover { border-color: var(--accent); }
+  .brawler-item.used { opacity: 0.4; }
+  .brawler-item img {
+    width: 40px;
+    height: 40px;
+    object-fit: cover;
+    border-radius: 4px;
+    display: block;
+    margin: 0 auto 3px;
+    background: #0f172a;
+  }
+  .brawler-item span { display: block; font-size: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .badge-used {
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    font-size: 8px;
+    font-weight: 800;
+    padding: 1px 3px;
+    border-radius: 3px;
+    background: var(--danger);
+    color: #fff;
+  }
+  .badge-used.pick { background: var(--ok); color: #052e16; }
+  .status-pill { font-size: 10px; color: var(--muted); font-weight: 400; text-transform: none; }
+</style>
+</head>
+<body>
+
+<div class="section">
+  <h2>Affichage OBS &amp; Sortie DSK (V-160HD)</h2>
+  <div class="row">
+    <button id="btnViewIngame" onclick="setView('ingame')">In-Game (Score)</button>
+    <button id="btnViewDraft" onclick="setView('draft')">Pick &amp; Ban</button>
+    <button id="btnViewHidden" onclick="setView('hidden')">Masquer</button>
+    <span style="flex:1"></span>
+    <label style="margin:0">HUD In-Game :</label>
+    <button id="btnLayoutCenter" onclick="setIngameLayout('center')">Centre</button>
+    <button id="btnLayoutSplit" onclick="setIngameLayout('split')">Écarté (Coins)</button>
+  </div>
+  <div class="row">
+    <label style="margin:0">Fond clé DSK :</label>
+    <button id="btnBgBlack" onclick="setKeyBg('#000000')">Luma Noir</button>
+    <button id="btnBgGreen" onclick="setKeyBg('#00ff00')">Chroma Vert</button>
+    <button id="btnBgMagenta" onclick="setKeyBg('#ff00ff')">Magenta</button>
+    <button id="btnBgTrans" onclick="setKeyBg('transparent')">Transparent</button>
+  </div>
+</div>
+
+<div class="section">
+  <h2>Match &amp; Score du BO</h2>
+  <div class="row">
+    <div class="col">
+      <label>Tournoi</label>
+      <input type="text" id="tournament" oninput="updateMeta()">
+    </div>
+    <div class="col">
+      <label>Phase</label>
+      <input type="text" id="phase" oninput="updateMeta()">
+    </div>
+    <div style="width:90px">
+      <label>Format</label>
+      <select id="bo" onchange="updateMeta()">
+        <option value="3">BO3</option>
+        <option value="5">BO5</option>
+        <option value="7">BO7</option>
+      </select>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col">
+      <label>Mode de jeu</label>
+      <select id="mode" onchange="updateMeta()">
+        <option>Brawl Ball</option>
+        <option>Razzia de gemmes</option>
+        <option>Braquage</option>
+        <option>Prime</option>
+        <option>Hors-jeu</option>
+        <option>Zone réservée</option>
+      </select>
+    </div>
+    <div class="col">
+      <label>Map</label>
+      <input type="text" id="map" oninput="updateMeta()">
+    </div>
+  </div>
+
+  <div class="row" style="margin-top:10px">
+    <div class="col" style="background:#0b1220;padding:8px;border-radius:6px;border:1px solid var(--border)">
+      <label>Équipe Gauche (Bleue)</label>
+      <div class="row">
+        <input type="color" id="colorA" oninput="updateTeams()">
+        <input type="text" id="nameA" style="flex:1" oninput="updateTeams()">
+      </div>
+      <div class="score-box">
+        <button onclick="changeScore('teamA', -1)">-1</button>
+        <span class="score-val" id="scoreA">0</span>
+        <button onclick="changeScore('teamA', 1)">+1</button>
+      </div>
+    </div>
+
+    <div class="col" style="background:#0b1220;padding:8px;border-radius:6px;border:1px solid var(--border)">
+      <label>Équipe Droite (Rouge)</label>
+      <div class="row">
+        <input type="color" id="colorB" oninput="updateTeams()">
+        <input type="text" id="nameB" style="flex:1" oninput="updateTeams()">
+      </div>
+      <div class="score-box">
+        <button onclick="changeScore('teamB', -1)">-1</button>
+        <span class="score-val" id="scoreB">0</span>
+        <button onclick="changeScore('teamB', 1)">+1</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="row" style="margin-top:8px">
+    <button onclick="swapTeams()">Inverser côtés</button>
+    <button class="danger" onclick="resetScores()">Reset scores</button>
+  </div>
+</div>
+
+<div class="section">
+  <h2>
+    Draft (Pick &amp; Ban)
+    <button class="danger" onclick="resetDraft()">Reset Draft</button>
+  </h2>
+
+  <div class="draft-grid">
+    <div class="team-draft">
+      <label id="draftLabelA">Équipe Bleue — Bans</label>
+      <div class="slots-bans" id="slotsBanA"></div>
+      <label>Picks &amp; Joueurs</label>
+      <div class="slots-picks" id="slotsPickA"></div>
+    </div>
+
+    <div class="team-draft">
+      <label id="draftLabelB">Équipe Rouge — Bans</label>
+      <div class="slots-bans" id="slotsBanB"></div>
+      <label>Picks &amp; Joueurs</label>
+      <div class="slots-picks" id="slotsPickB"></div>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <h2>
+    Sélection Brawler
+    <span class="status-pill" id="apiStatus">Chargement...</span>
+  </h2>
+  <div class="row">
+    <input type="text" id="brawlerSearch" placeholder="Rechercher un brawler (Entrée pour assigner au slot actif)..." oninput="renderBrawlerPicker()" onkeydown="onSearchKey(event)">
+  </div>
+  <div class="brawler-picker" id="brawlerPicker"></div>
+</div>
+
+<script>
+const STORAGE_KEY = 'bs_lan_overlay_state_v2';
+const CLIENT_ID = Math.random().toString(36).slice(2);
+
+const DRAFT_ORDER = [
+  'banA-0', 'banA-1', 'banA-2',
+  'banB-0', 'banB-1', 'banB-2',
+  'pickA-0', 'pickB-0', 'pickB-1', 'pickA-1', 'pickA-2', 'pickB-2'
+];
+
+const FALLBACK_BRAWLERS = [
+  'Amber','Angelo','Ash','Barley','Bea','Belle','Berry','Bibi','Bo','Bonnie','Brock','Bull','Buster','Buzz','Byron',
+  'Carl','Charlie','Chester','Chuck','Clancy','Colette','Colt','Cordelius','Crow','Darryl','Doug','Draco','Dynamike',
+  'Edgar','El Primo','Emz','Eve','Fang','Frank','Gale','Gene','Gray','Griff','Grom','Gus','Hank','Jacky','Janet',
+  'Jessie','Kenji','Kit','Larry & Lawrie','Leon','Lily','Lola','Lou','Maisie','Mandy','Max','Meg','Melodie','Mico',
+  'Moe','Mortis','Mr. P','Nani','Nita','Otis','Pam','Pearl','Penny','Piper','Poco','R-T','Rico','Rosa','Ruffs',
+  'Sam','Sandy','Shelly','Spike','Sprout','Squeak','Stu','Surge','Tara','Tick','Willow'
+].map(name => ({ name, img: '' }));
+
+let brawlers = [...FALLBACK_BRAWLERS];
+
+const defaultState = {
+  view: 'ingame',
+  ingameLayout: 'center',
+  keyBg: '#000000',
+  tournament: 'LAN BRAWL STARS',
+  phase: 'FINALE',
+  bo: 3,
+  mode: 'Brawl Ball',
+  map: 'Triple Dribble',
+  teamA: { name: 'TEAM BLEUE', score: 0, color: '#2563eb' },
+  teamB: { name: 'TEAM ROUGE', score: 0, color: '#dc2626' },
+  activeSlot: 'banA-0',
+  draft: {
+    banA: [null, null, null],
+    banB: [null, null, null],
+    pickA: [
+      { brawler: null, player: 'Joueur 1' },
+      { brawler: null, player: 'Joueur 2' },
+      { brawler: null, player: 'Joueur 3' }
+    ],
+    pickB: [
+      { brawler: null, player: 'Joueur 4' },
+      { brawler: null, player: 'Joueur 5' },
+      { brawler: null, player: 'Joueur 6' }
+    ]
+  }
+};
+
+let state = structuredClone(defaultState);
+
+function esc(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function broadcastState() {
+  state._sender = CLIENT_ID;
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  fetch('/api/state', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(state)
+  }).catch(() => {});
+}
+
+function setView(v) { state.view = v; syncUI(); broadcastState(); }
+function setIngameLayout(layout) { state.ingameLayout = layout; syncUI(); broadcastState(); }
+function setKeyBg(bg) { state.keyBg = bg; syncUI(); broadcastState(); }
+
+function updateMeta() {
+  state.tournament = document.getElementById('tournament').value;
+  state.phase = document.getElementById('phase').value;
+  state.bo = parseInt(document.getElementById('bo').value, 10) || 3;
+  state.mode = document.getElementById('mode').value;
+  state.map = document.getElementById('map').value;
+  broadcastState();
+}
+
+function updateTeams() {
+  state.teamA.name = document.getElementById('nameA').value;
+  state.teamA.color = document.getElementById('colorA').value;
+  state.teamB.name = document.getElementById('nameB').value;
+  state.teamB.color = document.getElementById('colorB').value;
+  document.getElementById('draftLabelA').textContent = `${state.teamA.name || 'Équipe A'} — Bans`;
+  document.getElementById('draftLabelB').textContent = `${state.teamB.name || 'Équipe B'} — Bans`;
+  broadcastState();
+}
+
+function changeScore(teamKey, delta) {
+  const maxWins = Math.ceil(state.bo / 2);
+  state[teamKey].score = Math.max(0, Math.min(maxWins, state[teamKey].score + delta));
+  syncUI();
+  broadcastState();
+}
+
+function swapTeams() {
+  [state.teamA, state.teamB] = [state.teamB, state.teamA];
+  [state.draft.banA, state.draft.banB] = [state.draft.banB, state.draft.banA];
+  [state.draft.pickA, state.draft.pickB] = [state.draft.pickB, state.draft.pickA];
+  syncUI();
+  broadcastState();
+}
+
+function resetScores() { state.teamA.score = 0; state.teamB.score = 0; syncUI(); broadcastState(); }
+
+function resetDraft() {
+  state.draft.banA = [null, null, null];
+  state.draft.banB = [null, null, null];
+  state.draft.pickA.forEach(p => p.brawler = null);
+  state.draft.pickB.forEach(p => p.brawler = null);
+  state.activeSlot = 'banA-0';
+  syncUI();
+  broadcastState();
+}
+
+function selectSlot(slotId) { state.activeSlot = slotId; renderDraftSlots(); broadcastState(); }
+
+function clearSlot(event, slotId) {
+  event.stopPropagation();
+  const [group, idxStr] = slotId.split('-');
+  const idx = parseInt(idxStr, 10);
+  if (group.startsWith('ban')) state.draft[group][idx] = null;
+  else state.draft[group][idx].brawler = null;
+  state.activeSlot = slotId;
+  renderDraftSlots();
+  renderBrawlerPicker();
+  broadcastState();
+}
+
+function updatePlayer(group, idx, val) {
+  state.draft[group][idx].player = val;
+  broadcastState();
+}
+
+function isSlotEmpty(slotId) {
+  const [group, idxStr] = slotId.split('-');
+  const idx = parseInt(idxStr, 10);
+  return group.startsWith('ban') ? !state.draft[group][idx] : !state.draft[group][idx].brawler;
+}
+
+function assignBrawler(brawler) {
+  if (!state.activeSlot) return;
+  const [group, idxStr] = state.activeSlot.split('-');
+  const idx = parseInt(idxStr, 10);
+  const payload = { name: brawler.name, img: brawler.img || '' };
+
+  if (group.startsWith('ban')) state.draft[group][idx] = payload;
+  else state.draft[group][idx].brawler = payload;
+
+  const currentPos = DRAFT_ORDER.indexOf(state.activeSlot);
+  let nextSlot = null;
+  for (let i = currentPos + 1; i < DRAFT_ORDER.length; i++) {
+    if (isSlotEmpty(DRAFT_ORDER[i])) { nextSlot = DRAFT_ORDER[i]; break; }
+  }
+  if (!nextSlot) nextSlot = DRAFT_ORDER.find(s => isSlotEmpty(s)) || null;
+  state.activeSlot = nextSlot;
+
+  document.getElementById('brawlerSearch').value = '';
+  renderDraftSlots();
+  renderBrawlerPicker();
+  broadcastState();
+}
+
+function getUsedMap() {
+  const map = new Map();
+  [...state.draft.banA, ...state.draft.banB].forEach(b => { if (b) map.set(b.name.toLowerCase(), 'BAN'); });
+  [...state.draft.pickA, ...state.draft.pickB].forEach(p => { if (p.brawler) map.set(p.brawler.name.toLowerCase(), 'PICK'); });
+  return map;
+}
+
+function renderDraftSlots() {
+  const renderBans = (group, containerId) => {
+    document.getElementById(containerId).innerHTML = state.draft[group].map((b, i) => {
+      const id = `${group}-${i}`;
+      return `
+        <div class="slot ban ${state.activeSlot === id ? 'selected' : ''}" onclick="selectSlot('${id}')">
+          ${b ? `<button class="slot-clear" onclick="clearSlot(event, '${id}')">×</button>` : ''}
+          ${b && b.img ? `<img src="${esc(b.img)}" alt="">` : ''}
+          <div class="slot-name">${b ? esc(b.name) : `Ban ${i + 1}`}</div>
+        </div>
+      `;
+    }).join('');
+  };
+
+  const renderPicks = (group, containerId) => {
+    document.getElementById(containerId).innerHTML = state.draft[group].map((p, i) => {
+      const id = `${group}-${i}`;
+      const b = p.brawler;
+      return `
+        <div class="slot ${state.activeSlot === id ? 'selected' : ''}" onclick="selectSlot('${id}')">
+          ${b ? `<button class="slot-clear" onclick="clearSlot(event, '${id}')">×</button>` : ''}
+          ${b && b.img ? `<img src="${esc(b.img)}" alt="">` : ''}
+          <div style="flex:1;min-width:0">
+            <div class="slot-name">${b ? esc(b.name) : `Pick ${i + 1}`}</div>
+            <input class="player-input" type="text" value="${esc(p.player)}"
+              onclick="event.stopPropagation()"
+              oninput="updatePlayer('${group}', ${i}, this.value)"
+              placeholder="Pseudo joueur">
+          </div>
+        </div>
+      `;
+    }).join('');
+  };
+
+  renderBans('banA', 'slotsBanA');
+  renderBans('banB', 'slotsBanB');
+  renderPicks('pickA', 'slotsPickA');
+  renderPicks('pickB', 'slotsPickB');
+}
+
+function renderBrawlerPicker() {
+  const q = document.getElementById('brawlerSearch').value.trim().toLowerCase();
+  const used = getUsedMap();
+  const filtered = brawlers.filter(b => b.name.toLowerCase().includes(q));
+  document.getElementById('brawlerPicker').innerHTML = filtered.map(b => {
+    const tag = used.get(b.name.toLowerCase());
+    return `
+      <div class="brawler-item ${tag ? 'used' : ''}" onclick="pickFromList('${esc(b.name).replace(/'/g, "\\'")}')">
+        ${tag ? `<div class="badge-used ${tag === 'PICK' ? 'pick' : ''}">${tag}</div>` : ''}
+        ${b.img ? `<img src="${esc(b.img)}" loading="lazy" alt="">` : ''}
+        <span>${esc(b.name)}</span>
+      </div>
+    `;
+  }).join('');
+}
+
+function pickFromList(name) {
+  const found = brawlers.find(b => b.name === name);
+  if (found) assignBrawler(found);
+}
+
+function onSearchKey(e) {
+  if (e.key !== 'Enter') return;
+  const q = e.target.value.trim();
+  if (!q) return;
+  const match = brawlers.find(b => b.name.toLowerCase().includes(q.toLowerCase()));
+  assignBrawler(match || { name: q, img: '' });
+}
+
+function syncUI() {
+  document.getElementById('btnViewIngame').classList.toggle('active', state.view === 'ingame');
+  document.getElementById('btnViewDraft').classList.toggle('active', state.view === 'draft');
+  document.getElementById('btnViewHidden').classList.toggle('active', state.view === 'hidden');
+  document.getElementById('btnLayoutCenter').classList.toggle('active', state.ingameLayout === 'center');
+  document.getElementById('btnLayoutSplit').classList.toggle('active', state.ingameLayout === 'split');
+
+  document.getElementById('btnBgBlack').classList.toggle('active', state.keyBg === '#000000');
+  document.getElementById('btnBgGreen').classList.toggle('active', state.keyBg === '#00ff00');
+  document.getElementById('btnBgMagenta').classList.toggle('active', state.keyBg === '#ff00ff');
+  document.getElementById('btnBgTrans').classList.toggle('active', state.keyBg === 'transparent');
+
+  document.getElementById('tournament').value = state.tournament;
+  document.getElementById('phase').value = state.phase;
+  document.getElementById('bo').value = String(state.bo);
+  document.getElementById('mode').value = state.mode;
+  document.getElementById('map').value = state.map;
+
+  document.getElementById('nameA').value = state.teamA.name;
+  document.getElementById('colorA').value = state.teamA.color;
+  document.getElementById('scoreA').textContent = state.teamA.score;
+
+  document.getElementById('nameB').value = state.teamB.name;
+  document.getElementById('colorB').value = state.teamB.color;
+  document.getElementById('scoreB').textContent = state.teamB.score;
+
+  document.getElementById('draftLabelA').textContent = `${state.teamA.name || 'Équipe A'} — Bans`;
+  document.getElementById('draftLabelB').textContent = `${state.teamB.name || 'Équipe B'} — Bans`;
+
+  renderDraftSlots();
+  renderBrawlerPicker();
+}
+
+async function fetchBrawlers() {
+  const statusEl = document.getElementById('apiStatus');
+  try {
+    const res = await fetch('https://api.brawlapi.com/v1/brawlers');
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    if (Array.isArray(data.list) && data.list.length > 0) {
+      brawlers = data.list
+        .map(b => ({ name: b.name, img: b.imageUrl2 || b.imageUrl || '' }))
+        .sort((a, b) => a.name.localeCompare(b.name));
+      statusEl.textContent = `API BrawlAPI (${brawlers.length} brawlers)`;
+      renderBrawlerPicker();
+      return;
+    }
+    throw new Error('Format inattendu');
+  } catch {
+    statusEl.textContent = `Mode hors-ligne (${brawlers.length} brawlers)`;
+  }
+}
+
+async function initControl() {
+  let hasServerState = false;
+  try {
+    const res = await fetch('/api/state', { cache: 'no-store' });
+    const saved = await res.json();
+    if (saved && saved.view) {
+      state = { ...structuredClone(defaultState), ...saved };
+      hasServerState = true;
+    }
+  } catch {}
+  syncUI();
+  if (!hasServerState) broadcastState();
+  fetchBrawlers();
+
+  const es = new EventSource('/api/events');
+  es.onmessage = (e) => {
+    try {
+      const incoming = JSON.parse(e.data);
+      if (!incoming || !incoming.view || incoming._sender === CLIENT_ID) return;
+      state = { ...structuredClone(defaultState), ...incoming };
+      syncUI();
+    } catch {}
+  };
+}
+
+initControl();
+</script>
+</body>
+</html>
