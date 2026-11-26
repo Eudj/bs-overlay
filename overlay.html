@@ -489,7 +489,9 @@ function renderPips(score, bo, side) {
 function render(state) {
   if (!state) return;
 
-  const urlBg = new URLSearchParams(window.location.search).get('bg');
+  const urlParams = new URLSearchParams(window.location.search);
+  const urlBg = urlParams.get('bg');
+  const forcedView = urlParams.get('view');
   const bgMap = { transparent: 'transparent', green: '#00ff00', black: '#000000', magenta: '#ff00ff' };
   const bg = (urlBg && bgMap[urlBg]) ? bgMap[urlBg] : (state.keyBg || '#000000');
   document.documentElement.style.setProperty('--key-bg', bg);
@@ -499,14 +501,11 @@ function render(state) {
 
   const ingameEl = document.getElementById('ingameHud');
   const draftEl = document.getElementById('draftHud');
-
-  const urlParams = new URLSearchParams(window.location.search);
-  const forcedView = urlParams.get('view');
   const effectiveView = forcedView || state.view;
 
-  ingameEl.classList.toggle('hidden', state.view !== 'ingame');
+  ingameEl.classList.toggle('hidden', effectiveView !== 'ingame');
   ingameEl.classList.toggle('split', state.ingameLayout === 'split');
-  draftEl.classList.toggle('hidden', state.view !== 'draft');
+  draftEl.classList.toggle('hidden', effectiveView !== 'draft');
 
   ingameEl.innerHTML = `
     <div class="ig-bar">

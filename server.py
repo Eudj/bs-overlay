@@ -119,8 +119,8 @@ class ReusableThreadingHTTPServer(ThreadingHTTPServer):
 
 if __name__ == "__main__":
     server = ReusableThreadingHTTPServer(("0.0.0.0", 8000), OverlayHandler)
-    print("Régie   : http://127.0.0.1:8000/bs_control.html")
-    print("Overlay : http://127.0.0.1:8000/bs_overlay.html")
+    print("Régie   : http://127.0.0.1:8000/control.html")
+    print("Overlay : http://127.0.0.1:8000/overlay.html")
     try:
         server.serve_forever()
     except KeyboardInterrupt:
