@@ -281,6 +281,7 @@
 
   <div class="row" style="margin-top:8px">
     <button onclick="swapTeams()">Inverser côtés</button>
+    <button onclick="swapColors()">Inverser couleurs</button>
     <button class="danger" onclick="resetScores()">Reset scores</button>
   </div>
 </div>
@@ -419,9 +420,19 @@ function changeScore(teamKey, delta) {
 }
 
 function swapTeams() {
+  const colorA = state.teamA.color;
+  const colorB = state.teamB.color;
   [state.teamA, state.teamB] = [state.teamB, state.teamA];
+  state.teamA.color = colorA;
+  state.teamB.color = colorB;
   [state.draft.banA, state.draft.banB] = [state.draft.banB, state.draft.banA];
   [state.draft.pickA, state.draft.pickB] = [state.draft.pickB, state.draft.pickA];
+  syncUI();
+  broadcastState();
+}
+
+function swapColors() {
+  [state.teamA.color, state.teamB.color] = [state.teamB.color, state.teamA.color];
   syncUI();
   broadcastState();
 }
