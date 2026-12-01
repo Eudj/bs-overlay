@@ -475,6 +475,52 @@
   .cam-slot.left { border-color: var(--teamA); }
   .cam-slot.center { border-color: var(--gold); }
   .cam-slot.right { border-color: var(--teamB); }
+  /* Placement In-Game intermédiaire (dégage les bords et le centre) */
+  #ingameHud,
+  #ingameHud.split {
+    top: 18px;
+    padding: 0 320px; /* Augmenter = vers le centre | Diminuer = vers les bords */
+    justify-content: space-between;
+  }
+  #ingameHud .ig-bar,
+  #ingameHud.split .ig-bar {
+    width: 100%;
+    justify-content: space-between;
+  }
+  #ingameHud .ig-team {
+    height: 54px;
+    min-width: 250px;
+    max-width: 310px;
+    padding: 0 14px;
+    border-radius: 8px;
+  }
+  #ingameHud .ig-team-info {
+    min-width: 0;
+  }
+  #ingameHud .ig-name {
+    font-size: 20px;
+    max-width: 200px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  #ingameHud .ig-score {
+    height: 49px;
+    min-width: 44px;
+    font-size: 30px;
+  }
+  #ingameHud .ig-center,
+  #ingameHud.split .ig-center {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    top: 1008px; /* En bas au centre (remplacer par display: none; pour le masquer) */
+    height: 42px;
+    padding: 0 20px;
+    border-radius: 8px;
+    flex-direction: row;
+    gap: 12px;
+  }
 </style>
 </head>
 <body>
