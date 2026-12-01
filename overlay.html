@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<title>Overlay OBS Brawl Stars (Transparent + 3 Cams)</title>
+<title>Overlay OBS Brawl Stars (Masque 3 Cams)</title>
 <style>
   :root {
     --page-bg: transparent;
@@ -30,7 +30,7 @@
     display: none !important;
   }
 
-  /* ==================== IN-GAME HUD ==================== */
+  /* ==================== IN-GAME HUD (FOND TRANSPARENT) ==================== */
   #ingameHud {
     position: absolute;
     top: 18px;
@@ -159,7 +159,7 @@
     gap: 12px;
   }
 
-  /* ==================== PICK & BAN HUD (FOND TRANSPARENT + 3 CADRES CAMS) ==================== */
+  /* ==================== PICK & BAN HUD (FOND OPAQUE + 3 TROUS ALPHA) ==================== */
   #draftHud {
     position: absolute;
     inset: 0;
@@ -170,6 +170,22 @@
     flex-direction: column;
     gap: 16px;
     padding: 24px 48px;
+  }
+
+  .draft-backdrop {
+    position: absolute;
+    inset: 0;
+    width: 1920px;
+    height: 1080px;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  .draft-header,
+  .draft-body,
+  .cam-row {
+    position: relative;
+    z-index: 1;
   }
 
   .draft-header {
@@ -222,445 +238,4 @@
     border: 2px solid var(--gold);
     border-radius: 10px;
     padding: 6px 16px;
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.55);
-  }
-  .dh-tourney {
-    font-size: 13px;
-    font-weight: 800;
-    color: var(--gold);
-    text-transform: uppercase;
-    letter-spacing: 0.12em;
-  }
-  .dh-match-meta {
-    font-size: 21px;
-    font-weight: 900;
-    margin: 2px 0;
-  }
-  .dh-map {
-    font-size: 14px;
-    color: #cbd5e1;
-    font-weight: 600;
-  }
-
-  .draft-body {
-    flex: 1;
-    min-height: 0;
-    display: grid;
-    grid-template-columns: 1fr 190px 1fr;
-    gap: 24px;
-    align-items: stretch;
-  }
-
-  .draft-col {
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: 12px;
-  }
-
-  .picks-list {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    flex: 1;
-    justify-content: center;
-  }
-
-  .pick-card {
-    height: 136px;
-    background: var(--panel);
-    border: 2px solid var(--border-soft);
-    border-radius: 12px;
-    display: flex;
-    align-items: center;
-    overflow: hidden;
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.55);
-  }
-  .draft-col.left .pick-card { border-left: 8px solid var(--teamA); }
-  .draft-col.right .pick-card {
-    flex-direction: row-reverse;
-    text-align: right;
-    border-right: 8px solid var(--teamB);
-  }
-  .pick-card.active {
-    border: 3px solid var(--gold);
-    box-shadow: 0 0 22px rgba(250, 204, 21, 0.55);
-  }
-
-  .pick-portrait {
-    width: 136px;
-    height: 136px;
-    background: var(--panel-alt);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    font-size: 36px;
-    font-weight: 900;
-    color: rgba(255, 255, 255, 0.22);
-  }
-  .pick-portrait img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-  .pick-text {
-    padding: 0 22px;
-    flex: 1;
-    min-width: 0;
-  }
-  .pick-brawler {
-    font-size: 32px;
-    font-weight: 900;
-    text-transform: uppercase;
-    letter-spacing: 0.03em;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .pick-brawler.empty {
-    color: rgba(148, 163, 184, 0.55);
-    font-size: 21px;
-  }
-  .pick-player {
-    font-size: 18px;
-    font-weight: 600;
-    color: #94a3b8;
-    margin-top: 4px;
-  }
-
-  .draft-middle {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 14px;
-  }
-  .vs-badge {
-    width: 98px;
-    height: 98px;
-    border-radius: 50%;
-    background: var(--panel);
-    border: 4px solid var(--gold);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 34px;
-    font-weight: 900;
-    color: var(--gold);
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.6);
-  }
-  .draft-status-label {
-    font-size: 14px;
-    font-weight: 800;
-    text-transform: uppercase;
-    letter-spacing: 0.12em;
-    color: #f8fafc;
-    background: var(--panel);
-    padding: 6px 12px;
-    border-radius: 6px;
-    border: 1px solid var(--border-soft);
-    text-align: center;
-  }
-
-  .bans-row {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    background: var(--panel);
-    padding: 10px 18px;
-    border-radius: 10px;
-    border: 2px solid rgba(239, 68, 68, 0.5);
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.55);
-  }
-  .draft-col.right .bans-row { flex-direction: row-reverse; }
-  .bans-title {
-    font-size: 16px;
-    font-weight: 900;
-    color: #ef4444;
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
-    min-width: 62px;
-  }
-  .draft-col.right .bans-title { text-align: right; }
-
-  .ban-slots {
-    display: flex;
-    gap: 12px;
-    flex: 1;
-  }
-  .draft-col.right .ban-slots { justify-content: flex-end; }
-
-  .ban-card {
-    position: relative;
-    width: 92px;
-    height: 92px;
-    background: var(--panel-alt);
-    border: 2px solid rgba(239, 68, 68, 0.65);
-    border-radius: 8px;
-    overflow: hidden;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-  .ban-card.active {
-    border: 3px solid var(--gold);
-    box-shadow: 0 0 16px rgba(250, 204, 21, 0.6);
-  }
-  .ban-card img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    filter: grayscale(0.95) brightness(0.65);
-  }
-  .ban-slash {
-    position: absolute;
-    width: 140%;
-    height: 5px;
-    background: #ef4444;
-    transform: rotate(-45deg);
-    box-shadow: 0 0 6px rgba(0, 0, 0, 0.8);
-  }
-  .ban-label {
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    background: rgba(2, 6, 23, 0.88);
-    font-size: 12px;
-    font-weight: 800;
-    text-align: center;
-    padding: 2px 3px;
-    text-transform: uppercase;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  /* ==================== ZONE CAMÉRAS (3 CADRES 16:9 TRANSPARENTS) ==================== */
-  .cam-row {
-    height: 333px;
-    flex-shrink: 0;
-    display: grid;
-    grid-template-columns: repeat(3, 592px);
-    gap: 24px;
-  }
-
-  .cam-slot {
-    width: 592px;
-    height: 333px;
-    background: transparent;
-    border: 4px solid var(--border-soft);
-    border-radius: 10px;
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.55);
-  }
-  .cam-slot.left { border-color: var(--teamA); }
-  .cam-slot.center { border-color: var(--gold); }
-  .cam-slot.right { border-color: var(--teamB); }
-</style>
-</head>
-<body>
-
-<div id="ingameHud" class="hidden"></div>
-<div id="draftHud" class="hidden"></div>
-
-<script>
-const FALLBACK_STATE = {
-  view: 'ingame',
-  ingameLayout: 'center',
-  tournament: 'LAN BRAWL STARS',
-  phase: 'PRÊT',
-  bo: 3,
-  mode: 'Brawl Ball',
-  map: '',
-  teamA: { name: 'TEAM BLEUE', score: 0, color: '#2563eb' },
-  teamB: { name: 'TEAM ROUGE', score: 0, color: '#dc2626' },
-  activeSlot: null,
-  draft: {
-    banA: [null, null, null],
-    banB: [null, null, null],
-    pickA: [{ brawler: null, player: '' }, { brawler: null, player: '' }, { brawler: null, player: '' }],
-    pickB: [{ brawler: null, player: '' }, { brawler: null, player: '' }, { brawler: null, player: '' }]
-  }
-};
-
-function esc(str) {
-  return String(str ?? '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
-}
-
-function renderPips(score, bo, side) {
-  const needed = Math.ceil((bo || 3) / 2);
-  let html = '<div class="pips">';
-  for (let i = 0; i < needed; i++) {
-    const cls = i < score ? (side === 'a' ? 'won-a' : 'won-b') : '';
-    html += `<div class="pip ${cls}"></div>`;
-  }
-  html += '</div>';
-  return html;
-}
-
-function render(state) {
-  if (!state) return;
-
-  const urlParams = new URLSearchParams(window.location.search);
-  const urlBg = urlParams.get('bg');
-  const forcedView = urlParams.get('view');
-  const bgMap = { transparent: 'transparent', green: '#00ff00', black: '#000000', magenta: '#ff00ff' };
-  const bg = (urlBg && bgMap[urlBg]) ? bgMap[urlBg] : 'transparent';
-  document.documentElement.style.setProperty('--page-bg', bg);
-
-  document.documentElement.style.setProperty('--teamA', state.teamA.color || '#2563eb');
-  document.documentElement.style.setProperty('--teamB', state.teamB.color || '#dc2626');
-
-  const ingameEl = document.getElementById('ingameHud');
-  const draftEl = document.getElementById('draftHud');
-  const effectiveView = state.view === 'hidden' ? 'hidden' : (forcedView || state.view);
-
-  ingameEl.classList.toggle('hidden', effectiveView !== 'ingame');
-  ingameEl.classList.toggle('split', state.ingameLayout === 'split');
-  draftEl.classList.toggle('hidden', effectiveView !== 'draft');
-
-  ingameEl.innerHTML = `
-    <div class="ig-bar">
-      <div class="ig-team left">
-        <div class="ig-team-info">
-          <div class="ig-name">${esc(state.teamA.name)}</div>
-          ${renderPips(state.teamA.score, state.bo, 'a')}
-        </div>
-        <div class="ig-score">${state.teamA.score}</div>
-      </div>
-
-      <div class="ig-center">
-        <div class="ig-phase">${esc(state.phase)}</div>
-        <div class="ig-bo">BO${state.bo}</div>
-      </div>
-
-      <div class="ig-team right">
-        <div class="ig-score">${state.teamB.score}</div>
-        <div class="ig-team-info">
-          <div class="ig-name">${esc(state.teamB.name)}</div>
-          ${renderPips(state.teamB.score, state.bo, 'b')}
-        </div>
-      </div>
-    </div>
-  `;
-
-  const buildPickCards = (group, list) => list.map((p, i) => {
-    const slotId = `${group}-${i}`;
-    const isActive = state.activeSlot === slotId ? 'active' : '';
-    const b = p.brawler;
-    const portrait = b && b.img
-      ? `<img src="${esc(b.img)}" alt="">`
-      : (b ? esc(b.name.slice(0, 2).toUpperCase()) : `P${i + 1}`);
-    return `
-      <div class="pick-card ${isActive}">
-        <div class="pick-portrait">${portrait}</div>
-        <div class="pick-text">
-          <div class="pick-brawler ${b ? '' : 'empty'}">
-            ${b ? esc(b.name) : (isActive ? 'Sélection...' : 'En attente')}
-          </div>
-          <div class="pick-player">${esc(p.player)}</div>
-        </div>
-      </div>
-    `;
-  }).join('');
-
-  const buildBanCards = (group, list) => list.map((b, i) => {
-    const slotId = `${group}-${i}`;
-    const isActive = state.activeSlot === slotId ? 'active' : '';
-    return `
-      <div class="ban-card ${isActive}">
-        ${b && b.img ? `<img src="${esc(b.img)}" alt="">` : ''}
-        ${b ? `<div class="ban-slash"></div>` : ''}
-        <div class="ban-label">${b ? esc(b.name) : `BAN ${i + 1}`}</div>
-      </div>
-    `;
-  }).join('');
-
-  const statusText = !state.activeSlot
-    ? 'DRAFT TERMINÉE'
-    : state.activeSlot.startsWith('ban') ? 'PHASE DE BANS' : 'PHASE DE PICKS';
-
-  draftEl.innerHTML = `
-    <div class="draft-header">
-      <div class="dh-team left">
-        <div>
-          <div class="dh-name">${esc(state.teamA.name)}</div>
-          <div style="margin-top:6px">${renderPips(state.teamA.score, state.bo, 'a')}</div>
-        </div>
-        <div class="dh-score">${state.teamA.score}</div>
-      </div>
-
-      <div class="dh-center">
-        <div class="dh-tourney">${esc(state.tournament)}</div>
-        <div class="dh-match-meta">${esc(state.phase)} • BO${state.bo}</div>
-        <div class="dh-map">${esc(state.mode)} — ${esc(state.map)}</div>
-      </div>
-
-      <div class="dh-team right">
-        <div>
-          <div class="dh-name">${esc(state.teamB.name)}</div>
-          <div style="margin-top:6px;display:flex;justify-content:flex-end">${renderPips(state.teamB.score, state.bo, 'b')}</div>
-        </div>
-        <div class="dh-score">${state.teamB.score}</div>
-      </div>
-    </div>
-
-    <div class="draft-body">
-      <div class="draft-col left">
-        <div class="picks-list">${buildPickCards('pickA', state.draft.pickA)}</div>
-        <div class="bans-row">
-          <div class="bans-title">BANS</div>
-          <div class="ban-slots">${buildBanCards('banA', state.draft.banA)}</div>
-        </div>
-      </div>
-
-      <div class="draft-middle">
-        <div class="vs-badge">VS</div>
-        <div class="draft-status-label">${statusText}</div>
-      </div>
-
-      <div class="draft-col right">
-        <div class="picks-list">${buildPickCards('pickB', state.draft.pickB)}</div>
-        <div class="bans-row">
-          <div class="bans-title">BANS</div>
-          <div class="ban-slots">${buildBanCards('banB', state.draft.banB)}</div>
-        </div>
-      </div>
-    </div>
-
-    <div class="cam-row">
-      <div class="cam-slot left"></div>
-      <div class="cam-slot center"></div>
-      <div class="cam-slot right"></div>
-    </div>
-  `;
-}
-
-async function initSync() {
-  try {
-    const res = await fetch('/api/state', { cache: 'no-store' });
-    const data = await res.json();
-    render(data && data.view ? data : FALLBACK_STATE);
-  } catch {
-    render(FALLBACK_STATE);
-  }
-
-  const es = new EventSource('/api/events');
-  es.onmessage = (e) => {
-    try {
-      const data = JSON.parse(e.data);
-      if (data && data.view) render(data);
-    } catch {}
-  };
-}
-
-initSync();
-</script>
-</body>
-</html>
+    box-shadow: 0 8px 20px rgba(0, 0,
