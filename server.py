@@ -1,10 +1,21 @@
+import hashlib
 import json
 import os
 import queue
 import threading
+import urllib.parse
+import urllib.request
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+os.chdir(BASE_DIR)
+
 STATE_FILE = "state.json"
+BRAWLERS_API_URL = "https://api.brawlapi.com/v1/brawlers"
+BRAWLERS_CACHE_FILE = "brawlers_cache.json"
+IMG_CACHE_DIR = "img_cache"
+os.makedirs(IMG_CACHE_DIR, exist_ok=True)
+
 state_lock = threading.Lock()
 clients = []
 current_state = None
@@ -15,6 +26,48 @@ if os.path.exists(STATE_FILE):
             current_state = f.read()
     except OSError:
         current_state = None
+
+
+def get_brawlers_json():
+    if os.path.exists(BRAWLERS_CACHE_FILE):
+        with open(BRAWLERS_CACHE_FILE, "rb") as f:
+            raw = f.read()
+    else:
+        req = urllib.request.Request(BRAWLERS_API_URL, headers={"User-Agent": "Mozilla/5.0"})
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            raw = resp.read()
+        tmp = f"{BRAWLERS_CACHE_FILE}.{threading.get_ident()}.tmp"
+        with open(tmp, "wb") as f:
+            f.write(raw)
+        os.replace(tmp, BRAWLERS_CACHE_FILE)
+
+    data = json.loads(raw.decode("utf-8"))
+    for b in data.get("list", []):
+        for key in ("imageUrl", "imageUrl2", "imageUrl3"):
+            if b.get(key) and b[key].startswith("http"):
+                b[key] = "/api/img?url=" + urllib.parse.quote(b[key], safe="")
+    return json.dumps(data).encode("utf-8")
+
+
+def get_cached_image(url):
+    parsed = urllib.parse.urlparse(url)
+    host = (parsed.hostname or "").lower()
+    if parsed.scheme not in ("http", "https") or not (
+        host.endswith(".brawlify.com") or host.endswith(".brawlapi.com")
+    ):
+        return None
+    name = hashlib.sha256(url.encode("utf-8")).hexdigest() + ".png"
+    path = os.path.join(IMG_CACHE_DIR, name)
+    if not os.path.exists(path):
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            content = resp.read()
+        tmp = f"{path}.{threading.get_ident()}.tmp"
+        with open(tmp, "wb") as f:
+            f.write(content)
+        os.replace(tmp, path)
+    with open(path, "rb") as f:
+        return f.read()
 
 
 class OverlayHandler(SimpleHTTPRequestHandler):
@@ -29,7 +82,38 @@ class OverlayHandler(SimpleHTTPRequestHandler):
         self.end_headers()
 
     def do_GET(self):
-        path = self.path.split("?", 1)[0]
+        parsed = urllib.parse.urlparse(self.path)
+        path = parsed.path
+
+        if path == "/api/brawlers":
+            try:
+                body = get_brawlers_json()
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json; charset=utf-8")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+            except Exception as e:
+                self.send_error(502, f"Brawler API error: {e}")
+            return
+
+        if path == "/api/img":
+            qs = urllib.parse.parse_qs(parsed.query)
+            img_url = qs.get("url", [""])[0]
+            try:
+                img_bytes = get_cached_image(img_url)
+                if not img_bytes:
+                    self.send_error(400, "Invalid image URL")
+                    return
+                self.send_response(200)
+                self.send_header("Content-Type", "image/png")
+                self.send_header("Cache-Control", "public, max-age=86400")
+                self.send_header("Content-Length", str(len(img_bytes)))
+                self.end_headers()
+                self.wfile.write(img_bytes)
+            except Exception as e:
+                self.send_error(502, f"Image proxy error: {e}")
+            return
 
         if path == "/api/state":
             with state_lock:
