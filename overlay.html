@@ -2,17 +2,16 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<title>Overlay OBS Brawl Stars (Luma Key + 3 Cams)</title>
+<title>Overlay OBS Brawl Stars (Transparent + 3 Cams)</title>
 <style>
   :root {
-    --key-bg: #000000;
+    --page-bg: transparent;
     --teamA: #2563eb;
     --teamB: #dc2626;
     --gold: #facc15;
-    --panel: #1e293b;
-    --panel-alt: #283548;
-    --draft-bg: #162033;
-    --border-hard: #334155;
+    --panel: rgba(15, 23, 42, 0.90);
+    --panel-alt: rgba(30, 41, 59, 0.92);
+    --border-soft: rgba(148, 163, 184, 0.28);
   }
   * { box-sizing: border-box; }
   html, body {
@@ -21,7 +20,7 @@
     width: 1920px;
     height: 1080px;
     overflow: hidden;
-    background: var(--key-bg);
+    background: var(--page-bg);
     font-family: 'Segoe UI', Roboto, Arial, sans-serif;
     color: #ffffff;
     user-select: none;
@@ -31,7 +30,7 @@
     display: none !important;
   }
 
-  /* ==================== IN-GAME HUD (100% OPAQUE) ==================== */
+  /* ==================== IN-GAME HUD ==================== */
   #ingameHud {
     position: absolute;
     top: 18px;
@@ -45,6 +44,7 @@
   .ig-bar {
     display: flex;
     align-items: stretch;
+    filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.65));
   }
 
   .ig-team {
@@ -54,17 +54,19 @@
     height: 60px;
     min-width: 340px;
     padding: 0 18px;
-    border-top: 2px solid var(--border-hard);
-    border-bottom: 5px solid var(--teamA);
+    border-top: 1px solid var(--border-soft);
+    border-bottom: 4px solid var(--teamA);
   }
   .ig-team.left {
     justify-content: flex-end;
-    border-left: 8px solid var(--teamA);
+    border-radius: 8px 0 0 8px;
+    border-left: 6px solid var(--teamA);
     border-bottom-color: var(--teamA);
   }
   .ig-team.right {
     justify-content: flex-start;
-    border-right: 8px solid var(--teamB);
+    border-radius: 0 8px 8px 0;
+    border-right: 6px solid var(--teamB);
     border-bottom-color: var(--teamB);
   }
 
@@ -91,34 +93,33 @@
   .pip {
     width: 16px;
     height: 7px;
-    background: #334155;
+    border-radius: 2px;
+    background: rgba(255, 255, 255, 0.22);
   }
-  .pip.won-a { background: var(--teamA); }
-  .pip.won-b { background: var(--teamB); }
+  .pip.won-a { background: var(--teamA); box-shadow: 0 0 8px var(--teamA); }
+  .pip.won-b { background: var(--teamB); box-shadow: 0 0 8px var(--teamB); }
 
   .ig-score {
     font-size: 34px;
     font-weight: 900;
     min-width: 48px;
-    height: 53px;
+    height: 55px;
     display: flex;
     align-items: center;
     justify-content: center;
-    background: var(--panel-alt);
+    background: rgba(255, 255, 255, 0.08);
     color: #ffffff;
   }
 
   .ig-center {
-    background: #182235;
+    background: rgba(2, 6, 23, 0.94);
     padding: 0 18px;
     display: flex;
     flex-direction: column;
     justify-content: center;
     align-items: center;
-    border-top: 2px solid var(--border-hard);
-    border-bottom: 5px solid var(--gold);
-    border-left: 2px solid var(--border-hard);
-    border-right: 2px solid var(--border-hard);
+    border-top: 1px solid var(--border-soft);
+    border-bottom: 4px solid var(--gold);
     min-width: 136px;
   }
   .ig-phase {
@@ -142,8 +143,10 @@
     width: 100%;
     justify-content: space-between;
   }
-  #ingameHud.split .ig-team.left { border-right: 2px solid var(--border-hard); }
-  #ingameHud.split .ig-team.right { border-left: 2px solid var(--border-hard); }
+  #ingameHud.split .ig-team.left,
+  #ingameHud.split .ig-team.right {
+    border-radius: 8px;
+  }
   #ingameHud.split .ig-center {
     position: absolute;
     left: 50%;
@@ -151,17 +154,18 @@
     top: 990px;
     height: 46px;
     padding: 0 24px;
+    border-radius: 8px;
     flex-direction: row;
     gap: 12px;
   }
 
-  /* ==================== PICK & BAN HUD + 3 TROUS CAMÉRAS ==================== */
+  /* ==================== PICK & BAN HUD (FOND TRANSPARENT + 3 CADRES CAMS) ==================== */
   #draftHud {
     position: absolute;
     inset: 0;
     width: 1920px;
     height: 1080px;
-    background: var(--draft-bg);
+    background: transparent;
     display: flex;
     flex-direction: column;
     gap: 16px;
@@ -183,17 +187,17 @@
     justify-content: space-between;
     background: var(--panel);
     padding: 10px 24px;
-    border-top: 2px solid var(--border-hard);
+    border-radius: 10px;
+    border-top: 1px solid var(--border-soft);
     border-bottom: 5px solid var(--teamA);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.55);
   }
   .dh-team.left {
     border-left: 8px solid var(--teamA);
-    border-right: 2px solid var(--border-hard);
   }
   .dh-team.right {
     flex-direction: row-reverse;
     border-right: 8px solid var(--teamB);
-    border-left: 2px solid var(--border-hard);
     border-bottom-color: var(--teamB);
   }
   .dh-name {
@@ -216,7 +220,9 @@
     text-align: center;
     background: var(--panel);
     border: 2px solid var(--gold);
+    border-radius: 10px;
     padding: 6px 16px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.55);
   }
   .dh-tourney {
     font-size: 13px;
@@ -263,10 +269,12 @@
   .pick-card {
     height: 136px;
     background: var(--panel);
-    border: 3px solid var(--border-hard);
+    border: 2px solid var(--border-soft);
+    border-radius: 12px;
     display: flex;
     align-items: center;
     overflow: hidden;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.55);
   }
   .draft-col.left .pick-card { border-left: 8px solid var(--teamA); }
   .draft-col.right .pick-card {
@@ -275,8 +283,8 @@
     border-right: 8px solid var(--teamB);
   }
   .pick-card.active {
-    border: 4px solid var(--gold);
-    background: #24324a;
+    border: 3px solid var(--gold);
+    box-shadow: 0 0 22px rgba(250, 204, 21, 0.55);
   }
 
   .pick-portrait {
@@ -289,13 +297,12 @@
     flex-shrink: 0;
     font-size: 36px;
     font-weight: 900;
-    color: #64748b;
+    color: rgba(255, 255, 255, 0.22);
   }
   .pick-portrait img {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    filter: contrast(0.85) brightness(1.08);
   }
 
   .pick-text {
@@ -313,7 +320,7 @@
     text-overflow: ellipsis;
   }
   .pick-brawler.empty {
-    color: #64748b;
+    color: rgba(148, 163, 184, 0.55);
     font-size: 21px;
   }
   .pick-player {
@@ -342,13 +349,18 @@
     font-size: 34px;
     font-weight: 900;
     color: var(--gold);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.6);
   }
   .draft-status-label {
-    font-size: 15px;
+    font-size: 14px;
     font-weight: 800;
     text-transform: uppercase;
     letter-spacing: 0.12em;
-    color: #cbd5e1;
+    color: #f8fafc;
+    background: var(--panel);
+    padding: 6px 12px;
+    border-radius: 6px;
+    border: 1px solid var(--border-soft);
     text-align: center;
   }
 
@@ -358,7 +370,9 @@
     gap: 14px;
     background: var(--panel);
     padding: 10px 18px;
-    border: 2px solid #7f1d1d;
+    border-radius: 10px;
+    border: 2px solid rgba(239, 68, 68, 0.5);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.55);
   }
   .draft-col.right .bans-row { flex-direction: row-reverse; }
   .bans-title {
@@ -383,20 +397,22 @@
     width: 92px;
     height: 92px;
     background: var(--panel-alt);
-    border: 3px solid #991b1b;
+    border: 2px solid rgba(239, 68, 68, 0.65);
+    border-radius: 8px;
     overflow: hidden;
     display: flex;
     align-items: center;
     justify-content: center;
   }
   .ban-card.active {
-    border: 4px solid var(--gold);
+    border: 3px solid var(--gold);
+    box-shadow: 0 0 16px rgba(250, 204, 21, 0.6);
   }
   .ban-card img {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    filter: grayscale(1) contrast(0.7) brightness(0.9);
+    filter: grayscale(0.95) brightness(0.65);
   }
   .ban-slash {
     position: absolute;
@@ -404,13 +420,14 @@
     height: 5px;
     background: #ef4444;
     transform: rotate(-45deg);
+    box-shadow: 0 0 6px rgba(0, 0, 0, 0.8);
   }
   .ban-label {
     position: absolute;
     bottom: 0;
     left: 0;
     right: 0;
-    background: #1e293b;
+    background: rgba(2, 6, 23, 0.88);
     font-size: 12px;
     font-weight: 800;
     text-align: center;
@@ -421,7 +438,7 @@
     text-overflow: ellipsis;
   }
 
-  /* ==================== ZONE CAMÉRAS (3 FENÊTRES 16:9 #000000) ==================== */
+  /* ==================== ZONE CAMÉRAS (3 CADRES 16:9 TRANSPARENTS) ==================== */
   .cam-row {
     height: 333px;
     flex-shrink: 0;
@@ -433,12 +450,14 @@
   .cam-slot {
     width: 592px;
     height: 333px;
-    background: var(--key-bg);
-    outline: 3px solid var(--border-hard);
+    background: transparent;
+    border: 4px solid var(--border-soft);
+    border-radius: 10px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.55);
   }
-  .cam-slot.left { outline-color: var(--teamA); }
-  .cam-slot.center { outline-color: var(--gold); }
-  .cam-slot.right { outline-color: var(--teamB); }
+  .cam-slot.left { border-color: var(--teamA); }
+  .cam-slot.center { border-color: var(--gold); }
+  .cam-slot.right { border-color: var(--teamB); }
 </style>
 </head>
 <body>
@@ -450,7 +469,6 @@
 const FALLBACK_STATE = {
   view: 'ingame',
   ingameLayout: 'center',
-  keyBg: '#000000',
   tournament: 'LAN BRAWL STARS',
   phase: 'PRÊT',
   bo: 3,
@@ -493,15 +511,15 @@ function render(state) {
   const urlBg = urlParams.get('bg');
   const forcedView = urlParams.get('view');
   const bgMap = { transparent: 'transparent', green: '#00ff00', black: '#000000', magenta: '#ff00ff' };
-  const bg = (urlBg && bgMap[urlBg]) ? bgMap[urlBg] : (state.keyBg || '#000000');
-  document.documentElement.style.setProperty('--key-bg', bg);
+  const bg = (urlBg && bgMap[urlBg]) ? bgMap[urlBg] : 'transparent';
+  document.documentElement.style.setProperty('--page-bg', bg);
 
   document.documentElement.style.setProperty('--teamA', state.teamA.color || '#2563eb');
   document.documentElement.style.setProperty('--teamB', state.teamB.color || '#dc2626');
 
   const ingameEl = document.getElementById('ingameHud');
   const draftEl = document.getElementById('draftHud');
-  const effectiveView = forcedView || state.view;
+  const effectiveView = state.view === 'hidden' ? 'hidden' : (forcedView || state.view);
 
   ingameEl.classList.toggle('hidden', effectiveView !== 'ingame');
   ingameEl.classList.toggle('split', state.ingameLayout === 'split');
